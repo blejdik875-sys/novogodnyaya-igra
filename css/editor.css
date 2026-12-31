@@ -1,0 +1,208 @@
+/* ==================== РЕДАКТОР ==================== */
+.editor-overlay { z-index: 220; padding: 14px; }
+.editor-window {
+  width: min(1100px, 100%);
+  height: min(90vh, 940px);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(170deg, #16294d 0%, #0d1b37 55%, #122548 100%);
+  border: 1.5px solid rgba(255, 209, 102, 0.45);
+  border-radius: 24px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  animation: modalPop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+.editor-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(5, 12, 28, 0.35);
+  flex-shrink: 0;
+}
+.editor-title { margin: 0; font-family: var(--font-head); font-weight: 400; font-size: 20px; color: var(--gold-3); white-space: nowrap; }
+.editor-tabs { display: flex; gap: 6px; flex: 1 1 300px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.editor-tabs::-webkit-scrollbar { display: none; }
+.ed-tab {
+  flex: 0 0 auto;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  background: rgba(255, 255, 255, 0.06);
+  color: #dfe8ff;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+  font-family: inherit;
+}
+.ed-tab:hover { background: rgba(255, 255, 255, 0.13); }
+.ed-tab.active { background: linear-gradient(135deg, var(--gold-3), var(--gold-2)); color: #2b1600; }
+#editorCloseBtn { padding: 9px 18px; font-size: 14px; }
+.editor-note {
+  padding: 7px 18px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+.editor-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 209, 102, 0.4) transparent;
+}
+
+/* --- общие элементы --- */
+.ed-section { margin-bottom: 20px; }
+.ed-label { display: block; font-size: 13px; font-weight: 800; color: var(--gold); margin-bottom: 6px; letter-spacing: 0.3px; }
+.ed-hint { font-size: 13px; color: var(--muted); line-height: 1.45; margin: 6px 0 12px; font-weight: 600; }
+.ed-h3 { margin: 0 0 4px; font-size: 17px; font-weight: 900; color: #ffe6a3; }
+.ed-empty {
+  text-align: center;
+  padding: 22px 14px;
+  border: 2px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.ed-input {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: rgba(5, 13, 30, 0.55);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  font-family: inherit;
+}
+.ed-input::placeholder, .ed-textarea::placeholder { color: rgba(255, 255, 255, 0.35); font-weight: 600; }
+.ed-input:focus, .ed-textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.16); }
+.ed-input-wide { max-width: 560px; }
+.ed-input-grow { flex: 1 1 200px; }
+.ed-textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: rgba(5, 13, 30, 0.55);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  resize: vertical;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  min-height: 42px;
+}
+.ed-textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.16); }
+.ed-emoji { width: 58px; flex: 0 0 58px; text-align: center; font-size: 20px; padding-left: 4px; padding-right: 4px; }
+.ed-value { width: 96px; flex: 0 0 96px; }
+.ed-inline-field { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.ed-inline-group { display: flex; align-items: center; gap: 8px; }
+.ed-icon-group { display: flex; gap: 5px; flex-shrink: 0; }
+.ed-icon-group .icon-btn { width: 30px; height: 30px; font-size: 13px; border-radius: 9px; }
+
+/* --- категории --- */
+.ed-cats { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
+.ed-cat {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  padding: 12px;
+}
+.ed-cat-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.ed-cat-name { flex: 1; font-weight: 800; font-size: 15px; }
+.ed-questions { display: flex; flex-direction: column; gap: 10px; }
+.ed-question {
+  background: rgba(5, 13, 30, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ed-q-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ed-answer { background: rgba(255, 209, 102, 0.06); border-color: rgba(255, 209, 102, 0.22); }
+.ed-img-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ed-thumb {
+  max-width: 110px;
+  max-height: 74px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(255, 209, 102, 0.4);
+  object-fit: cover;
+  background: #fff;
+}
+.ed-cat-foot { display: flex; justify-content: flex-start; margin-top: 10px; }
+.ed-foot { display: flex; justify-content: center; margin: 16px 0 4px; }
+
+/* --- лотерея --- */
+.ed-tickets { display: flex; flex-direction: column; gap: 12px; }
+.ed-ticket {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ed-ticket-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ed-ticket-num { width: 64px; flex: 0 0 64px; text-align: center; }
+.ed-ticket-title { flex: 1 1 180px; font-weight: 800; }
+.ed-grid-2 { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.ed-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 800; color: var(--muted); }
+.ed-span-2 { grid-column: 1 / -1; }
+
+/* --- игроки --- */
+.ed-add-player { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.ed-players { display: flex; flex-direction: column; gap: 8px; }
+.ed-player-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 8px 10px;
+}
+.ed-player-name { flex: 1 1 160px; }
+.ed-player-score { width: 100px; flex: 0 0 100px; }
+
+/* --- ещё игры --- */
+.ed-words { font-family: Consolas, 'Courier New', monospace; font-size: 13px; line-height: 1.5; min-height: 230px; }
+.ed-inline-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+
+/* --- настройки и данные --- */
+.ed-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+.ed-check { display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 700; color: #e6edff; cursor: pointer; }
+.ed-check input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--gold-2); cursor: pointer; flex-shrink: 0; }
+.ed-data-btns { display: flex; flex-wrap: wrap; gap: 9px; }
+.ed-data-btns .btn-gold, .ed-data-btns .btn-ghost, .ed-data-btns .btn-danger-ghost { padding: 9px 16px; font-size: 13px; }
+
+@media (max-width: 900px) {
+  .editor-tabs { order: 3; flex: 1 1 100%; }
+}
+@media (max-width: 720px) {
+  .editor-overlay { padding: 0; }
+  .editor-window { width: 100%; height: 100vh; height: 100dvh; border-radius: 0; border-left: none; border-right: none; }
+  .editor-head { padding: 10px 12px; gap: 8px; }
+  .editor-title { font-size: 17px; }
+  .editor-body { padding: 12px 12px 22px; }
+  .editor-note { padding: 6px 12px; }
+  .ed-grid-2 { grid-template-columns: 1fr; }
+  .ed-settings { grid-template-columns: 1fr; }
+  .ed-cat-head { flex-wrap: wrap; }
+  .ed-cat-name { flex: 1 1 140px; }
+  .ed-player-score { width: 84px; flex: 0 0 84px; }
+}
