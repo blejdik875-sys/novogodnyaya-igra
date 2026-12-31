@@ -100,11 +100,11 @@ a { color: var(--gold); }
 .tabs {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex: 1 1 320px;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 2px;
-  scrollbar-width: none;
 }
 .tabs::-webkit-scrollbar { display: none; }
 .tab-btn {
