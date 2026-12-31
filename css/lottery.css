@@ -1,0 +1,288 @@
+/* ==================== ЛОТЕРЕЯ ==================== */
+.lottery-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.lottery-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  padding: 24px 18px;
+}
+.drum {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #2b4f8a, #12264a 60%, #0a1730 100%);
+  border: 5px solid var(--gold);
+  box-shadow: 0 0 0 6px rgba(255, 209, 102, 0.15), 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 0 30px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  animation: drumFloat 3.5s ease-in-out infinite;
+  flex-shrink: 0;
+}
+.drum::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 209, 102, 0.5);
+}
+.drum-inner {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 209, 102, 0.25), rgba(255, 209, 102, 0.04));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.drum-emoji { font-size: 62px; line-height: 1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.4)); }
+.drum.drawing { animation: drumShake 0.16s linear infinite; border-color: #fff3c4; }
+@keyframes drumFloat {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+@keyframes drumShake {
+  0% { transform: translate(-3px, 1px) rotate(-4deg); }
+  25% { transform: translate(3px, -2px) rotate(3deg); }
+  50% { transform: translate(-2px, -1px) rotate(-2deg); }
+  75% { transform: translate(2px, 2px) rotate(4deg); }
+  100% { transform: translate(-3px, 1px) rotate(-4deg); }
+}
+.lottery-meta { font-size: 14px; color: #cfdcf7; }
+.lottery-meta b { color: var(--gold); }
+
+.ticket-stage { min-height: 440px; display: flex; flex-direction: column; justify-content: center; }
+.ticket-empty {
+  border: 2px dashed rgba(255, 255, 255, 0.32);
+  border-radius: 24px;
+  padding: 48px 24px;
+  text-align: center;
+  color: #f1f5ff;
+  font-weight: 700;
+  background: rgba(9, 21, 54, 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 16px;
+}
+.ticket-empty-emoji { font-size: 54px; margin-bottom: 10px; }
+
+/* ==================== БИЛЕТ ==================== */
+.ticket-card {
+  --t-accent: #8f1424;
+  --t-accent2: #a11c2b;
+  --t-bg1: #fff9ec;
+  --t-bg2: #ffe3b8;
+  position: relative;
+  background: linear-gradient(160deg, var(--t-bg1) 0%, #ffefd0 55%, var(--t-bg2) 100%);
+  color: #3a2415;
+  border-radius: 22px;
+  padding: 26px 26px 20px;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  border: 2px solid var(--gold-2);
+  overflow: hidden;
+}
+.ticket-theme-1 { --t-accent: #0d6b45; --t-accent2: #0b7a4f; --t-bg1: #f4fff8; --t-bg2: #c9efd9; }
+.ticket-theme-2 { --t-accent: #123f8f; --t-accent2: #174ea7; --t-bg1: #f5f9ff; --t-bg2: #cfe2ff; }
+.ticket-theme-3 { --t-accent: #5e2a8f; --t-accent2: #6a2fa0; --t-bg1: #fbf6ff; --t-bg2: #e3ccff; }
+.ticket-card::before {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border: 2px dashed rgba(182, 106, 20, 0.3);
+  border-radius: 15px;
+  pointer-events: none;
+}
+.ticket-card.reveal { animation: ticketReveal 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.15); }
+@keyframes ticketReveal {
+  from { opacity: 0; transform: translateY(26px) rotate(-1.5deg) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+.ticket-rolling {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0.92;
+  animation: ticketRoll 0.12s linear infinite alternate;
+}
+@keyframes ticketRoll {
+  from { transform: translateY(-4px) rotate(-0.4deg); }
+  to { transform: translateY(4px) rotate(0.4deg); }
+}
+.ticket-num {
+  position: relative;
+  text-align: center;
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 1.5px;
+  color: var(--t-accent2);
+  margin-bottom: 6px;
+}
+.ticket-title {
+  position: relative;
+  text-align: center;
+  margin: 0 0 14px;
+  font-family: var(--font-head);
+  font-weight: 400;
+  font-size: clamp(22px, 3vw, 34px);
+  line-height: 1.12;
+  letter-spacing: 0.5px;
+  color: var(--t-accent);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+  overflow-wrap: anywhere;
+}
+.ticket-img-wrap {
+  position: relative;
+  margin: 0 auto 14px;
+  max-width: 100%;
+  background: #fff;
+  border: 2px solid rgba(182, 106, 20, 0.35);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 8px 20px rgba(90, 50, 10, 0.18);
+}
+.ticket-img {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.ticket-gift {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  font-size: clamp(17px, 2vw, 21px);
+  font-weight: 800;
+  color: #3a2415;
+  background: rgba(255, 255, 255, 0.55);
+  border: 2px solid rgba(246, 183, 60, 0.75);
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+.ticket-gift b { color: var(--t-accent); }
+.ticket-ico { font-size: 22px; }
+.ticket-perf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  color: rgba(143, 20, 36, 0.45);
+  font-size: 16px;
+}
+.ticket-perf::before, .ticket-perf::after {
+  content: '';
+  flex: 1;
+  border-top: 2px dashed rgba(143, 20, 36, 0.28);
+}
+.ticket-task {
+  position: relative;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+  background: rgba(255, 255, 255, 0.55);
+  border-left: 4px solid var(--gold-2);
+  border-radius: 12px;
+  padding: 11px 14px;
+  color: #3a2415;
+  overflow-wrap: anywhere;
+}
+.ticket-label { font-weight: 900; color: var(--t-accent); }
+.ticket-wish {
+  position: relative;
+  margin-top: 12px;
+  text-align: center;
+  font-style: italic;
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #6b3a14;
+}
+.ticket-wish-star { font-style: normal; }
+.ticket-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+.btn-paper {
+  border: 1.5px solid rgba(90, 59, 30, 0.35);
+  background: rgba(255, 255, 255, 0.65);
+  color: #4a2c12;
+  padding: 8px 14px;
+  font-size: 13px;
+  border-radius: 999px;
+}
+.btn-paper:hover { background: #fff; border-color: #8f1424; transform: translateY(-1px); }
+.btn-paper-danger { color: #8f1424; border-color: rgba(143, 20, 36, 0.4); }
+
+/* ==================== ВСЕ БИЛЕТЫ ==================== */
+.ticket-pool { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+.ticket-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+.ticket-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px 8px 8px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.45);
+  font-weight: 800;
+  font-size: 13px;
+  cursor: default;
+  text-align: left;
+  transition: transform 0.15s, border-color 0.15s, background 0.15s;
+  font-family: inherit;
+  min-width: 0;
+}
+.ticket-chip:disabled { opacity: 0.62; }
+.ticket-chip .chip-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+  font-family: var(--font-head);
+  font-size: 13px;
+  color: #fff;
+}
+.ticket-chip .chip-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ticket-chip.drawn { color: #fff; border-color: rgba(255, 209, 102, 0.45); background: rgba(255, 209, 102, 0.09); cursor: pointer; }
+.ticket-chip.drawn .chip-num { background: linear-gradient(135deg, var(--gold-3), var(--gold-2)); color: #2b1600; border-color: transparent; }
+.ticket-chip.drawn:hover { transform: translateY(-2px); border-color: var(--gold); background: rgba(255, 209, 102, 0.16); }
+.ticket-chip.current { box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.35); }
+
+@media (max-width: 880px) {
+  .lottery-layout { grid-template-columns: 1fr; }
+  .lottery-stage { padding: 18px 14px; }
+  .drum { width: 150px; height: 150px; }
+  .drum-inner { width: 94px; height: 94px; }
+  .drum-emoji { font-size: 48px; }
+  .ticket-stage { min-height: 320px; }
+}
+@media (max-width: 520px) {
+  .ticket-card { padding: 20px 16px 16px; }
+  .ticket-chips { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
