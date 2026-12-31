@@ -296,6 +296,7 @@ a { color: var(--gold); }
 }
 
 /* ==================== ДОБАВЛЕНИЕ ФОТО ==================== */
+#photoModal { z-index: 240; }
 .photo-modal {
   width: min(560px, 100%);
   margin: auto;
