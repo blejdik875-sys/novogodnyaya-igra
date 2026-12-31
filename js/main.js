@@ -85,6 +85,7 @@ function init() {
   bindGamesEvents();
   bindEditorEvents();
   bindPhotoPickerEvents();
+  bgMusic.init();
   renderAll();
 }
 

@@ -143,7 +143,59 @@ function extrasEditorHTML() {
 
 function settingsEditorHTML() {
   const s = state.settings;
+  const vol = Math.max(0, Math.min(100, Number(s.bgVolume) || 0));
+  const list = Array.isArray(s.bgPlaylist) ? s.bgPlaylist : [];
+  const curId = s.bgCurrentId;
+  const curIdx = Math.max(0, list.findIndex(t => t.id === curId));
+  const cur = list[curIdx] || list[0] || { id: 'builtin', type: 'builtin', name: 'Встроенная мелодия' };
+  const rows = list.map((t, i) => {
+    const isCur = t.id === cur.id;
+    const sub = t.type === 'builtin'
+      ? '🎼 Синтезируется прямо на сайте'
+      : t.type === 'file'
+        ? '📁 Файл хранится в этом браузере'
+        : '🔗 ' + esc(t.url || '');
+    const ph = t.type === 'file' ? 'Аудиофайл' : t.type === 'url' ? 'Музыка по ссылке' : 'Встроенная мелодия';
+    return `<div class="ed-track ${isCur ? 'current' : ''}" data-track-row="${esc(t.id)}">
+        <button type="button" class="ed-track-play" data-action="pl-play" data-track="${esc(t.id)}" title="${isCur ? 'Играет сейчас' : 'Включить этот трек'}" aria-label="${isCur ? 'Играет сейчас' : 'Включить трек'}">${isCur ? '🔊' : '▶'}</button>
+        <div class="ed-track-main">
+          <input type="text" class="ed-input ed-track-name" data-bind="playlist-name" data-track="${esc(t.id)}" value="${esc(t.name || '')}" maxlength="80" placeholder="${ph}" aria-label="Название трека">
+          <div class="ed-track-sub">${sub}${isCur ? ' · <b>сейчас играет</b>' : ''}</div>
+        </div>
+        <div class="ed-icon-group">
+          <button type="button" class="icon-btn" data-action="pl-up" data-track="${esc(t.id)}" title="Выше" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="icon-btn" data-action="pl-down" data-track="${esc(t.id)}" title="Ниже" ${i === list.length - 1 ? 'disabled' : ''}>↓</button>
+          ${t.type === 'builtin' ? '' : `<button type="button" class="icon-btn danger" data-action="pl-del" data-track="${esc(t.id)}" title="Удалить трек">🗑</button>`}
+        </div>
+      </div>`;
+  }).join('');
+
   return `<div class="ed-section">
+      <h3 class="ed-h3">🎵 Фоновая музыка и плейлист</h3>
+      <div class="ed-hint">Соберите свой плейлист: встроенная мелодия, ваши аудиофайлы (MP3, OGG, WAV, M4A… до 30 МБ каждый) и ссылки на аудио. Треки можно переименовывать, менять местами и удалять. Файлы хранятся в этом браузере и не входят в резервную копию JSON; порядок треков, названия и ссылки сохраняются в настройках.</div>
+      <div class="ed-music-box">
+        <div class="ed-playlist">${rows || '<div class="ed-empty">Плейлист пуст.</div>'}</div>
+        <div class="ed-music-add">
+          <button type="button" class="btn-gold btn-sm" data-action="bg-add-files">＋ Добавить аудиофайлы</button>
+          <span class="ed-hint ed-hint-tight">Можно выбрать сразу несколько файлов</span>
+        </div>
+        <div class="ed-url-row ed-url-row-wrap">
+          <input type="url" class="ed-input ed-input-grow" id="edBgUrl" placeholder="https://… ссылка на MP3 или OGG" aria-label="Ссылка на аудио">
+          <input type="text" class="ed-input ed-bg-name-input" id="edBgName" placeholder="Название (необязательно)" maxlength="80" aria-label="Название трека">
+          <button type="button" class="btn-ghost btn-sm" data-action="bg-add-url">＋ Добавить по ссылке</button>
+        </div>
+        <div class="ed-music-status">
+          <span>Сейчас: <b>${esc(cur.name || (cur.type === 'file' ? 'Аудиофайл' : cur.type === 'url' ? 'Музыка по ссылке' : 'Встроенная мелодия'))}</b>${list.length > 1 ? ' · трек ' + (curIdx + 1) + ' из ' + list.length : ''} · ${s.bgMusic ? 'музыка включена' : 'музыка выключена'}</span>
+        </div>
+        <div class="ed-music-vol">
+          <span class="ed-inline-field">🔊 Громкость</span>
+          <input type="range" class="ed-range" min="0" max="100" step="1" data-bind="setting" data-setting="bgVolume" value="${vol}" aria-label="Громкость фоновой музыки">
+          <b id="edBgVolVal">${vol}%</b>
+        </div>
+        <div class="ed-hint ed-hint-tight">Кнопки ⏮ / 🎵 / ⏭ и громкость всегда доступны в панели «Фоновая музыка» в левом нижнем углу сайта. Текущий трек можно переключить и там.</div>
+      </div>
+    </div>
+    <div class="ed-section">
       <h3 class="ed-h3">⚙️ Настройки</h3>
       <div class="ed-settings">
         <label class="ed-field"><span>Таймер вопроса, сек (0 — выключить)</span><input type="number" class="ed-input" data-bind="setting" data-setting="questionTimer" value="${Number(s.questionTimer)}" min="0" max="600" step="5"></label>
@@ -225,8 +277,17 @@ function handleEditorField(el) {
     scheduleSave();
     return;
   }
+  if (bind === 'playlist-name') {
+    bgMusic.renameTrack(el.dataset.track, el.value);
+    return;
+  }
   if (bind === 'setting') {
     const key = el.dataset.setting;
+    if (key === 'bgVolume') {
+      bgMusic.setVolume(el.value, true);
+      scheduleSave();
+      return;
+    }
     if (key === 'sound') {
       state.settings.sound = !!el.checked;
       updateSoundBtn();
@@ -388,6 +449,73 @@ function handleEditorClick(e) {
     if (!confirm('Вернуть стандартный набор слов для «Крокодила»?')) return;
     state.extras.crocWords = deepClone(window.NY_DEFAULTS.crocWords);
     changed = true;
+  } else if (action === 'bg-add-files') {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = bgMusic.accept || 'audio/*';
+    inp.multiple = true;
+    inp.style.display = 'none';
+    inp.addEventListener('change', () => {
+      const files = Array.from(inp.files || []);
+      inp.remove();
+      if (!files.length) return;
+      bgMusic.addFiles(files).then(res => {
+        renderEditor();
+        const added = res.added.length;
+        const skipped = res.skipped.length;
+        if (added) {
+          let msg = added === 1
+            ? 'Трек добавлен в плейлист: ' + res.added[0].name + ' 🎵'
+            : 'Добавлено треков: ' + added + ' 🎵';
+          if (!res.storedAll) msg += ' · но браузер не смог сохранить файл — после перезагрузки добавьте его снова';
+          toast(msg, res.storedAll ? 'success' : 'info', res.storedAll ? 3200 : 5600);
+        }
+        if (skipped) {
+          toast('Не добавлено: ' + res.skipped.map(x => x.name + ' (' + x.reason + ')').join(', '), 'error', 5200);
+        }
+      }).catch(err => {
+        toast('Не удалось добавить аудио: ' + (err.message || 'ошибка'), 'error', 4200);
+      });
+    });
+    document.body.appendChild(inp);
+    inp.click();
+    return;
+  } else if (action === 'bg-add-url') {
+    const urlInp = $('#edBgUrl');
+    const nameInp = $('#edBgName');
+    try {
+      const tr = bgMusic.addUrl(urlInp ? urlInp.value : '', nameInp ? nameInp.value : '');
+      renderEditor();
+      toast('Трек «' + tr.name + '» добавлен в плейлист 🎵', 'success', 2800);
+    } catch (err) {
+      toast(err.message || 'Проверьте ссылку', 'error', 3600);
+      if (urlInp) urlInp.focus();
+    }
+    return;
+  } else if (action === 'pl-play') {
+    const id = btn.dataset.track;
+    const tr = (state.settings.bgPlaylist || []).find(t => t.id === id);
+    if (!tr) return;
+    bgMusic.selectTrack(id, true);
+    renderEditor();
+    toast('Включён трек: ' + (tr.name || 'без названия') + ' 🎵', 'success', 2000);
+    return;
+  } else if (action === 'pl-up' || action === 'pl-down') {
+    const id = btn.dataset.track;
+    const dir = action === 'pl-up' ? -1 : 1;
+    if (bgMusic.moveTrack(id, dir)) renderEditor();
+    return;
+  } else if (action === 'pl-del') {
+    const id = btn.dataset.track;
+    const tr = (state.settings.bgPlaylist || []).find(t => t.id === id);
+    if (!tr) return;
+    const nm = tr.name || (tr.type === 'url' ? 'Музыка по ссылке' : 'Аудиофайл');
+    if (!confirm(`Удалить трек «${nm}» из плейлиста?`)) return;
+    bgMusic.removeTrack(id).then(() => {
+      renderEditor();
+      toast('Трек удалён из плейлиста', 'info', 2200);
+    });
+    return;
   } else if (action === 'export-data') {
     exportData();
     return;
@@ -401,6 +529,7 @@ function handleEditorClick(e) {
         state = normalizeState(parsed);
         saveStateNow();
         resetMiniGamesUI();
+        bgMusic.refresh();
         renderAll();
         renderEditor();
         toast('Данные из файла загружены!', 'success');
@@ -448,6 +577,7 @@ function handleEditorClick(e) {
     state = createDefaultState();
     saveStateNow();
     resetMiniGamesUI();
+    bgMusic.resetAll();
     renderAll();
     renderEditor();
     toast('Всё сброшено к стандартным настройкам', 'success');

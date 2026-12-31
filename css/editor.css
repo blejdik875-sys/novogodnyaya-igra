@@ -190,6 +190,95 @@
 .ed-data-btns { display: flex; flex-wrap: wrap; gap: 9px; }
 .ed-data-btns .btn-gold, .ed-data-btns .btn-ghost, .ed-data-btns .btn-danger-ghost { padding: 9px 16px; font-size: 13px; }
 
+/* --- фоноовая музыка в редакторе --- */
+.ed-music-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(5, 13, 30, 0.35);
+  border: 1.5px solid rgba(255, 209, 102, 0.26);
+  border-radius: 16px;
+  padding: 12px;
+}
+.ed-pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.ed-pill {
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e6edff;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+.ed-pill:hover { background: rgba(255, 255, 255, 0.14); border-color: var(--gold); transform: translateY(-1px); }
+.ed-pill.active {
+  background: linear-gradient(135deg, var(--gold-3), var(--gold-2));
+  border-color: transparent;
+  color: #2b1600;
+  box-shadow: 0 4px 14px rgba(246, 183, 60, 0.3);
+}
+.ed-url-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ed-url-row .ed-input { flex: 1 1 220px; min-width: 0; }
+.ed-url-row .btn-ghost { white-space: nowrap; }
+.ed-url-row .ed-bg-name-input { flex: 1 1 150px; }
+.ed-playlist { display: flex; flex-direction: column; gap: 8px; }
+.ed-track {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  transition: border-color 0.15s, background 0.15s;
+}
+.ed-track.current {
+  border-color: rgba(255, 209, 102, 0.65);
+  background: rgba(255, 209, 102, 0.09);
+}
+.ed-track-play {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+  font-family: inherit;
+  transition: background 0.15s, transform 0.15s;
+}
+.ed-track-play:hover { background: rgba(255, 255, 255, 0.24); transform: scale(1.06); }
+.ed-track.current .ed-track-play { background: linear-gradient(135deg, var(--gold-3), var(--gold-2)); color: #2b1600; }
+.ed-track-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ed-track-name { padding: 6px 9px; font-size: 13.5px; font-weight: 800; }
+.ed-track-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-left: 2px;
+}
+.ed-track-sub b { color: var(--gold-3); }
+.ed-music-add { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ed-music-add .ed-hint { margin: 0; }
+.ed-music-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); font-weight: 700; }
+.ed-music-status b { color: var(--gold-3); }
+.ed-music-vol { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ed-music-vol b { color: var(--gold-3); font-size: 14px; min-width: 42px; }
+.ed-range { flex: 1 1 160px; max-width: 320px; accent-color: var(--gold-2); cursor: pointer; margin: 0; }
+.ed-hint-tight { margin: 0; font-size: 12px; }
+
 @media (max-width: 900px) {
   .editor-tabs { order: 3; flex: 1 1 100%; }
 }

@@ -40,7 +40,12 @@ function createDefaultState() {
     players: [],
     lottery: { tickets: deepClone(D.tickets), drawnIds: [], currentId: null },
     extras: { crocWords: deepClone(D.crocWords) },
-    settings: { questionTimer: 45, crocTimer: 60, rotateTurn: true, sound: true },
+    settings: {
+      questionTimer: 45, crocTimer: 60, rotateTurn: true, sound: true,
+      bgMusic: true, bgVolume: 30,
+      bgPlaylist: [{ id: 'builtin', type: 'builtin', name: 'Встроенная мелодия' }],
+      bgCurrentId: 'builtin'
+    },
     game: { usedQuestionIds: [], activePlayerId: null }
   };
 }
@@ -120,6 +125,53 @@ function normalizeState(raw) {
     if (Number.isFinite(Number(st.crocTimer))) s.settings.crocTimer = Math.max(15, Math.min(600, Math.round(Number(st.crocTimer))));
     if (typeof st.rotateTurn === 'boolean') s.settings.rotateTurn = st.rotateTurn;
     if (typeof st.sound === 'boolean') s.settings.sound = st.sound;
+    if (typeof st.bgMusic === 'boolean') s.settings.bgMusic = st.bgMusic;
+    if (Number.isFinite(Number(st.bgVolume))) s.settings.bgVolume = Math.max(0, Math.min(100, Math.round(Number(st.bgVolume))));
+
+    if (Array.isArray(st.bgPlaylist)) {
+      const seen = new Set();
+      const list = [];
+      st.bgPlaylist.forEach(item => {
+        if (!item || typeof item !== 'object') return;
+        const type = item.type;
+        if (type !== 'builtin' && type !== 'file' && type !== 'url') return;
+        let id = typeof item.id === 'string' ? item.id.trim().slice(0, 60) : '';
+        if (type === 'builtin') {
+          id = 'builtin';
+          if (seen.has('builtin')) return;
+        } else {
+          if (!id || seen.has(id) || id === 'builtin') id = 'pl-' + uid();
+          while (seen.has(id)) id = 'pl-' + uid();
+        }
+        const rawName = typeof item.name === 'string' ? item.name.trim().slice(0, 80) : '';
+        if (type === 'url') {
+          const url = typeof item.url === 'string' ? item.url.trim() : '';
+          if (!/^https?:\/\//i.test(url)) return;
+          seen.add(id);
+          list.push({ id, type, name: rawName || 'Музыка по ссылке', url: url.slice(0, 2000) });
+          return;
+        }
+        seen.add(id);
+        list.push({ id, type, name: rawName || (type === 'builtin' ? 'Встроенная мелодия' : 'Аудиофайл') });
+      });
+      if (!seen.has('builtin')) list.unshift({ id: 'builtin', type: 'builtin', name: 'Встроенная мелодия' });
+      s.settings.bgPlaylist = list;
+      s.settings.bgCurrentId = (typeof st.bgCurrentId === 'string' && list.some(t => t.id === st.bgCurrentId)) ? st.bgCurrentId : 'builtin';
+    } else {
+      // миграция старого формата (один трек: встроенный / файл / ссылка)
+      const list = [{ id: 'builtin', type: 'builtin', name: 'Встроенная мелодия' }];
+      let cur = 'builtin';
+      const legacyName = typeof st.bgName === 'string' ? st.bgName.trim().slice(0, 80) : '';
+      if (st.bgSource === 'url' && typeof st.bgUrl === 'string' && /^https?:\/\//i.test(st.bgUrl.trim())) {
+        list.push({ id: 'pl-' + uid(), type: 'url', name: legacyName || 'Музыка по ссылке', url: st.bgUrl.trim().slice(0, 2000) });
+        cur = list[1].id;
+      } else if (st.bgSource === 'file') {
+        list.push({ id: 'legacy-file', type: 'file', name: legacyName || 'Аудиофайл' });
+        cur = 'legacy-file';
+      }
+      s.settings.bgPlaylist = list;
+      s.settings.bgCurrentId = cur;
+    }
   }
 
   const allQids = new Set();

@@ -59,19 +59,41 @@ function renderPlayers() {
   } else {
     list.innerHTML = state.players.map(p => {
       const isActive = p.id === state.game.activePlayerId;
-      return `<button type="button" class="player-card ${isActive ? 'active' : ''}" data-player-select="${esc(p.id)}" style="--pc:${esc(p.color)}" title="${isActive ? 'Сейчас ходит' : 'Сделать активным игроком'}">
-        <span class="player-emoji">${esc(p.emoji)}</span>
-        <span class="player-info">
-          <span class="player-name">${esc(p.name)}</span>
-          <span class="player-score" data-score-for="${esc(p.id)}">${formatScore(p.score)}</span>
-        </span>
+      return `<div class="player-card ${isActive ? 'active' : ''}" style="--pc:${esc(p.color)}">
+        <button type="button" class="player-main" data-player-select="${esc(p.id)}" title="${isActive ? 'Сейчас ходит' : 'Сделать активным игроком'}">
+          <span class="player-emoji">${esc(p.emoji)}</span>
+          <span class="player-info">
+            <span class="player-name">${esc(p.name)}</span>
+            <span class="player-score" data-score-for="${esc(p.id)}">${formatScore(p.score)}</span>
+          </span>
+        </button>
+        <button type="button" class="player-del" data-player-del="${esc(p.id)}" title="Удалить игрока или команду" aria-label="Удалить: ${esc(p.name)}">✕</button>
         ${isActive ? '<span class="player-crown" title="Выбирает вопрос">👑</span>' : ''}
-      </button>`;
+      </div>`;
     }).join('');
   }
   const tip = $('#playersTip');
-  if (tip) tip.textContent = state.players.length ? 'Нажмите на игрока, чтобы выбрать, кто ходит' : '';
+  if (tip) tip.textContent = state.players.length ? 'Нажмите на имя, чтобы выбрать, кто ходит · ✕ — удалить' : '';
   updateTurnHint();
+}
+
+function deletePlayer(id) {
+  const idx = state.players.findIndex(p => p.id === id);
+  if (idx < 0) return;
+  const player = state.players[idx];
+  const wasActive = state.game.activePlayerId === player.id;
+  if (!confirm(`Удалить «${player.name}» из игры? Баллы (${formatScore(player.score)}) и участие в игре будут удалены.`)) return;
+  state.players.splice(idx, 1);
+  if (wasActive) {
+    const next = state.players[Math.min(idx, state.players.length - 1)] || null;
+    state.game.activePlayerId = next ? next.id : null;
+  }
+  ensureActivePlayer();
+  saveStateNow();
+  renderPlayers();
+  refreshCrocSelect();
+  sound.click();
+  toast(`«${player.name}» удалён(а) из игры`, 'info');
 }
 
 function renderQuiz() {
@@ -351,8 +373,14 @@ function awardPoints(player, sign) {
 }
 
 function bindQuizEvents() {
-  // выбор активного игрока
+  // выбор активного игрока / удаление игрока
   $('#playersList').addEventListener('click', e => {
+    const del = e.target.closest('[data-player-del]');
+    if (del) {
+      e.stopPropagation();
+      deletePlayer(del.dataset.playerDel);
+      return;
+    }
     const card = e.target.closest('[data-player-select]');
     if (!card) return;
     const id = card.dataset.playerSelect;

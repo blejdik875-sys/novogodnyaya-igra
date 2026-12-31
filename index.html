@@ -237,10 +237,29 @@
     </div>
   </div>
 
+  <!-- ФОНОВАЯ МУЗЫКА -->
+  <div id="musicDock" class="music-dock" role="group" aria-label="Фоновая музыка">
+    <button type="button" id="musicPrev" class="music-nav" title="Предыдущий трек" aria-label="Предыдущий трек">⏮</button>
+    <button type="button" id="musicToggle" class="music-toggle" title="Включить фоновую музыку" aria-label="Включить фоновую музыку" aria-pressed="false">🔇</button>
+    <button type="button" id="musicNext" class="music-nav" title="Следующий трек" aria-label="Следующий трек">⏭</button>
+    <div class="music-dock-main">
+      <div class="music-dock-top">
+        <span class="music-note">♪</span>
+        <span id="musicLabel" class="music-label">Встроенная мелодия</span>
+      </div>
+      <div class="music-dock-row">
+        <span id="musicVolIcon" class="music-vol-icon" aria-hidden="true">🔉</span>
+        <input type="range" id="musicVolume" class="music-volume" min="0" max="100" step="1" value="30" aria-label="Громкость фоновой музыки">
+        <span id="musicVolumeVal" class="music-vol-val">30%</span>
+      </div>
+    </div>
+  </div>
+
   <div id="toasts" class="toasts" aria-live="polite"></div>
 
   <script src="js/defaults.js"></script>
   <script src="js/core.js"></script>
+  <script src="js/music.js"></script>
   <script src="js/quiz.js"></script>
   <script src="js/lottery.js"></script>
   <script src="js/games.js"></script>
