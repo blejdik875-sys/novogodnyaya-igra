@@ -1,0 +1,195 @@
+/* ==================== КРОКОДИЛ ==================== */
+.croc-panel {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 26px 24px;
+}
+.croc-setup { display: flex; flex-direction: column; gap: 16px; }
+.croc-setup-row { display: flex; flex-direction: column; gap: 4px; }
+.croc-setup-row .input { max-width: 340px; }
+.croc-rules {
+  background: rgba(255, 209, 102, 0.08);
+  border: 1px solid rgba(255, 209, 102, 0.28);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #e6edff;
+}
+.croc-setup .btn-gold { align-self: center; margin-top: 4px; }
+
+.croc-game { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.croc-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.croc-timer {
+  min-width: 84px;
+  height: 54px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-head);
+  font-size: 30px;
+  color: var(--gold-3);
+  transition: border-color 0.2s, color 0.2s;
+}
+.croc-timer.low { border-color: #ff6b6b; color: #ff9d9d; animation: qPulse 1s infinite; }
+.croc-counter { font-size: 17px; font-weight: 800; color: #cfdcf7; }
+.croc-counter b { color: var(--gold); font-size: 20px; }
+.croc-word {
+  width: 100%;
+  min-height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 22px 18px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.035));
+  border: 1.5px solid rgba(255, 209, 102, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 12px 30px rgba(0, 0, 0, 0.22);
+  font-family: var(--font-head);
+  font-size: clamp(28px, 5vw, 48px);
+  line-height: 1.18;
+  color: #fff7e0;
+  overflow-wrap: anywhere;
+  text-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+}
+.croc-word.pop { animation: wordPop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.25); }
+@keyframes wordPop {
+  from { transform: scale(0.9); opacity: 0.4; }
+  to { transform: scale(1); opacity: 1; }
+}
+.croc-controls { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.croc-controls .btn-lg { min-width: 190px; }
+
+.croc-result { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.croc-result-emoji { font-size: 56px; line-height: 1; }
+.croc-result-title { font-family: var(--font-head); font-weight: 400; font-size: clamp(24px, 3.5vw, 34px); color: var(--gold-3); }
+.croc-result-stats { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.croc-stat-box {
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.croc-stat-box b { font-family: var(--font-head); font-weight: 400; font-size: 26px; color: #fff; }
+.croc-result-team { font-size: 16px; color: #e6edff; }
+.croc-result-team b { color: var(--gold); }
+.croc-result-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+
+/* ==================== МЕМОРИ ==================== */
+.memory-panel {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 20px;
+}
+.memory-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.mem-stat { font-size: 16px; font-weight: 800; color: #cfdcf7; }
+.mem-stat b { color: var(--gold-3); font-family: var(--font-head); font-weight: 400; font-size: 20px; margin-left: 4px; }
+.memory-top #memRestartBtn { margin-left: auto; }
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.mem-card {
+  aspect-ratio: 1 / 1;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  perspective: 700px;
+  font-family: inherit;
+}
+.mem-card:disabled { cursor: default; }
+.mem-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.38s cubic-bezier(0.3, 0.8, 0.35, 1.1);
+}
+.mem-card.flipped .mem-inner { transform: rotateY(180deg); }
+.mem-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  font-size: clamp(28px, 7vw, 52px);
+  line-height: 1;
+  user-select: none;
+}
+.mem-front {
+  background: linear-gradient(145deg, #24518f, #10264a);
+  border: 2px solid rgba(255, 209, 102, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 16px rgba(0, 0, 0, 0.25);
+  color: rgba(255, 255, 255, 0.55);
+  transition: border-color 0.15s, transform 0.15s;
+}
+.mem-card:not(.flipped):not(.matched):hover .mem-front {
+  border-color: var(--gold);
+  transform: translateY(-3px);
+  color: rgba(255, 255, 255, 0.85);
+}
+.mem-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(145deg, #fff9ec, #ffe3b8);
+  border: 2px solid var(--gold-2);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+.mem-card.matched .mem-back {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(61, 220, 151, 0.4), 0 6px 16px rgba(0, 0, 0, 0.25);
+}
+.mem-card.matched { cursor: default; }
+.mem-win {
+  margin-top: 18px;
+  text-align: center;
+  background: linear-gradient(150deg, rgba(255, 209, 102, 0.16), rgba(255, 255, 255, 0.04));
+  border: 1.5px solid rgba(255, 209, 102, 0.5);
+  border-radius: 20px;
+  padding: 18px;
+  animation: qFadeUp 0.3s ease;
+}
+.mem-win-title { font-family: var(--font-head); font-weight: 400; font-size: 28px; color: var(--gold-3); margin-bottom: 6px; }
+.mem-win-text { font-size: 16px; font-weight: 700; color: #e6edff; margin-bottom: 14px; }
+.mem-win-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+@media (max-width: 520px) {
+  .croc-panel { padding: 18px 14px; }
+  .croc-word { min-height: 150px; font-size: 30px; }
+  .croc-controls .btn-lg { min-width: 140px; flex: 1 1 140px; }
+  .memory-panel { padding: 14px; }
+  .memory-grid { gap: 7px; }
+  .mem-face { border-radius: 12px; }
+  .mem-stat { font-size: 14px; }
+  .mem-stat b { font-size: 18px; }
+}
