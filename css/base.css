@@ -388,6 +388,9 @@ a { color: var(--gold); }
 .toast.error { border-color: rgba(255, 107, 107, 0.7); background: rgba(63, 17, 24, 0.96); }
 
 /* ==================== АДАПТИВНОСТЬ ==================== */
+@media (max-width: 980px) {
+  .tabs { order: 3; flex: 1 1 100%; }
+}
 @media (max-width: 720px) {
   .topbar-inner { padding: 8px 12px; gap: 8px; }
   .brand { font-size: 15px; }
