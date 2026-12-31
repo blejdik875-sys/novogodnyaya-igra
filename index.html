@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2f6bff">
+  <meta name="description" content="Новогодняя «Своя игра»: квиз по категориям, лотерея с подарками, «Крокодил» и «Мемори». Падающий снег, яркое оформление и режим редактирования.">
+  <title>🎄 Новогодняя Своя игра</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=Russo+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/quiz.css">
+  <link rel="stylesheet" href="css/lottery.css">
+  <link rel="stylesheet" href="css/games.css">
+  <link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand"><span class="brand-emoji">🎄</span><span>Новогодние игры</span></div>
+        <nav class="tabs" aria-label="Разделы">
+          <button type="button" class="tab-btn active" data-tab="quiz">🧩 Своя игра</button>
+          <button type="button" class="tab-btn" data-tab="lottery">🎁 Лотерея</button>
+          <button type="button" class="tab-btn" data-tab="crocodile">🐊 Крокодил</button>
+          <button type="button" class="tab-btn" data-tab="memory">🃏 Мемори</button>
+        </nav>
+        <div class="top-actions">
+          <button type="button" id="soundBtn" class="icon-btn sound-btn" title="Звук включён">🔊</button>
+          <button type="button" id="editorBtn" class="btn-gold btn-editor">✏️ Редактор</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- СВОЯ ИГРА -->
+      <section class="tab-panel" id="tab-quiz">
+        <div class="hero">
+          <h1 class="hero-title" id="heroTitle">Новогодняя Своя игра</h1>
+          <p class="hero-sub">Выбирайте категорию и стоимость вопроса, отвечайте и набирайте баллы!</p>
+        </div>
+
+        <div class="panel players-bar">
+          <div class="players-head">
+            <span class="panel-title">👥 Игроки и команды</span>
+            <span class="players-tip" id="playersTip"></span>
+          </div>
+          <div class="players-list" id="playersList"></div>
+          <form id="addPlayerForm" class="add-player-form" autocomplete="off">
+            <input id="addPlayerInput" class="input" type="text" placeholder="Имя игрока или команды…" maxlength="24" aria-label="Имя игрока или команды">
+            <button type="submit" class="btn-gold">＋ Добавить</button>
+          </form>
+        </div>
+
+        <div class="quiz-toolbar">
+          <div class="turn-hint" id="turnHint"></div>
+          <div class="quiz-toolbar-right">
+            <span class="quiz-progress" id="quizProgress"></span>
+            <button type="button" id="newGameBtn" class="btn-ghost btn-sm">↺ Новая игра</button>
+          </div>
+        </div>
+
+        <div class="board-wrap">
+          <div class="board" id="board"></div>
+        </div>
+      </section>
+
+      <!-- ЛОТЕРЕЯ -->
+      <section class="tab-panel hidden" id="tab-lottery">
+        <div class="hero">
+          <h1 class="hero-title">🎁 Новогодняя лотерея</h1>
+          <p class="hero-sub">Крути барабан, вытягивай билет — и получай подарок с заданием!</p>
+        </div>
+        <div class="lottery-layout">
+          <div class="panel lottery-stage">
+            <div class="drum" id="drum"><div class="drum-inner"><span class="drum-emoji">🎟️</span></div></div>
+            <button type="button" id="drawTicketBtn" class="btn-gold btn-lg">🎲 Вытянуть билет</button>
+            <div class="lottery-meta" id="lotteryMeta"></div>
+            <button type="button" id="resetLotteryBtn" class="btn-ghost btn-sm">↺ Начать лотерею заново</button>
+          </div>
+          <div class="ticket-stage" id="ticketStage">
+            <div class="ticket-empty" id="ticketEmpty">
+              <div class="ticket-empty-emoji">🎄</div>
+              <p>Нажми «Вытянуть билет», чтобы узнать свой подарок и задание!</p>
+            </div>
+            <div id="ticketDisplay"></div>
+          </div>
+        </div>
+        <div class="panel ticket-pool">
+          <div class="panel-title">🎫 Все билеты <span class="muted" id="ticketPoolCount"></span></div>
+          <div class="ticket-chips" id="ticketChips"></div>
+        </div>
+      </section>
+
+      <!-- КРОКОДИЛ -->
+      <section class="tab-panel hidden" id="tab-crocodile">
+        <div class="hero">
+          <h1 class="hero-title">🐊 Новогодний крокодил</h1>
+          <p class="hero-sub">Объясняй слова жестами или описанием, не называя однокоренных. Каждое угаданное слово — 50 баллов!</p>
+        </div>
+        <div class="panel croc-panel">
+          <div class="croc-setup" id="crocSetup">
+            <div class="croc-setup-row">
+              <label class="field-label" for="crocPlayerSelect">Кто играет</label>
+              <select id="crocPlayerSelect" class="input select"></select>
+            </div>
+            <div class="croc-setup-row">
+              <label class="field-label" for="crocTimerInput">Длительность раунда, сек</label>
+              <input id="crocTimerInput" class="input" type="number" min="15" max="600" step="5" value="60">
+            </div>
+            <div class="croc-rules">Показывай или объясняй слово, не произнося его и однокоренные. Команда угадывает — жми «Угадали». Не получается — «Пропустить».</div>
+            <button type="button" id="crocStartBtn" class="btn-gold btn-lg">▶ Начать раунд</button>
+          </div>
+          <div class="croc-game hidden" id="crocGame">
+            <div class="croc-top">
+              <div class="croc-timer" id="crocTimer">60</div>
+              <div class="croc-counter">✅ <b id="crocGuessed">0</b> &nbsp;·&nbsp; ⏭ <b id="crocSkipped">0</b></div>
+            </div>
+            <div class="croc-word" id="crocWord">—</div>
+            <div class="croc-controls">
+              <button type="button" id="crocGuessedBtn" class="btn-green btn-lg">✅ Угадали</button>
+              <button type="button" id="crocSkipBtn" class="btn-ghost btn-lg">⏭ Пропустить</button>
+            </div>
+            <button type="button" id="crocStopBtn" class="btn-ghost btn-sm">■ Закончить раунд</button>
+          </div>
+          <div class="croc-result hidden" id="crocResult"></div>
+        </div>
+      </section>
+
+      <!-- МЕМОРИ -->
+      <section class="tab-panel hidden" id="tab-memory">
+        <div class="hero">
+          <h1 class="hero-title">🃏 Новогоднее мемори</h1>
+          <p class="hero-sub">Найди все 8 пар одинаковых картинок! Чем меньше ходов — тем лучше.</p>
+        </div>
+        <div class="panel memory-panel">
+          <div class="memory-top">
+            <div class="mem-stat">Ходы: <b id="memMoves">0</b></div>
+            <div class="mem-stat">Время: <b id="memTime">00:00</b></div>
+            <button type="button" id="memRestartBtn" class="btn-ghost btn-sm">↺ Перемешать</button>
+          </div>
+          <div class="memory-grid" id="memoryGrid"></div>
+          <div class="mem-win hidden" id="memWin">
+            <div class="mem-win-title">🎉 Победа!</div>
+            <div class="mem-win-text" id="memWinText"></div>
+            <div class="mem-win-actions">
+              <button type="button" id="memAwardBtn" class="btn-gold hidden">🏆 Начислить 300 очков активному игроку</button>
+              <button type="button" id="memPlayAgainBtn" class="btn-ghost">↺ Сыграть ещё</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">Сделано с любовью к Новому году 🎄</footer>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ВОПРОСА -->
+  <div id="questionModal" class="overlay hidden">
+    <div class="question-modal" role="dialog" aria-modal="true" aria-label="Вопрос квиза">
+      <div class="q-top">
+        <div class="q-badges">
+          <span class="q-cat" id="qCatName"></span>
+          <span class="q-value" id="qValue"></span>
+        </div>
+        <div class="q-top-right">
+          <div class="q-timer hidden" id="qTimerBox">
+            <span id="qTimerText">45 с</span>
+            <button type="button" id="qTimerPause" class="timer-pause" title="Пауза">⏸</button>
+          </div>
+          <button type="button" class="icon-btn modal-close" id="qCloseBtn" title="Закрыть (вопрос останется в игре)">✕</button>
+        </div>
+      </div>
+      <div class="q-status hidden" id="qReviewBadge">✓ Вопрос уже сыгран</div>
+      <div class="q-text" id="qText"></div>
+      <div class="q-image hidden" id="qImageWrap"><img id="qImage" alt="Картинка к вопросу"></div>
+      <button type="button" id="qRevealBtn" class="btn-gold btn-lg">👀 Показать ответ</button>
+      <div id="qAnswerBlock" class="q-answer hidden">
+        <div class="q-answer-label">Ответ</div>
+        <div id="qAnswerText"></div>
+      </div>
+      <div id="qAwardBlock" class="q-award">
+        <div class="award-title" id="qAwardTitle">Кому начислить баллы?</div>
+        <div id="qAwardList" class="award-list"></div>
+        <div class="award-footer">
+          <button type="button" id="qNoPointsBtn" class="btn-ghost">Закрыть без баллов</button>
+        </div>
+      </div>
+      <div id="qReviewBlock" class="q-review hidden">
+        <button type="button" id="qReturnBtn" class="btn-gold">↩ Вернуть вопрос в игру</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- РЕДАКТОР -->
+  <div id="editorOverlay" class="overlay editor-overlay hidden">
+    <div class="editor-window" role="dialog" aria-modal="true" aria-label="Редактор">
+      <div class="editor-head">
+        <h2 class="editor-title">✏️ Редактор</h2>
+        <div class="editor-tabs" id="editorTabs">
+          <button type="button" data-edtab="quiz" class="ed-tab active">🧩 Квиз</button>
+          <button type="button" data-edtab="lottery" class="ed-tab">🎁 Лотерея</button>
+          <button type="button" data-edtab="players" class="ed-tab">👥 Игроки</button>
+          <button type="button" data-edtab="extras" class="ed-tab">🎲 Ещё игры</button>
+          <button type="button" data-edtab="settings" class="ed-tab">⚙️ Настройки</button>
+        </div>
+        <button type="button" id="editorCloseBtn" class="btn-gold">Готово ✓</button>
+      </div>
+      <div class="editor-note">Изменения сохраняются автоматически в вашем браузере.</div>
+      <div class="editor-body" id="editorBody"></div>
+    </div>
+  </div>
+
+  <!-- ДОБАВЛЕНИЕ ФОТО -->
+  <div id="photoModal" class="overlay hidden">
+    <div class="photo-modal" role="dialog" aria-modal="true" aria-label="Добавить фотографию">
+      <div class="photo-head">
+        <h3 class="photo-title">📷 Добавить фотографию</h3>
+        <button type="button" class="icon-btn" id="photoCloseBtn" title="Закрыть">✕</button>
+      </div>
+      <div class="photo-drop" id="photoDrop" tabindex="0" role="button" aria-label="Выбрать фото с компьютера">
+        <div class="photo-drop-icon">🖼️</div>
+        <div class="photo-drop-text"><b>Перетащите фото сюда</b><br>или нажмите, чтобы выбрать файл</div>
+        <div class="photo-drop-hint">JPG, PNG, WebP, GIF · можно вставить из буфера (Ctrl+V)</div>
+      </div>
+      <input type="file" id="photoFileInput" accept="image/*" class="hidden">
+      <div class="photo-or"><span>или вставьте ссылку на фото</span></div>
+      <div class="photo-url-row">
+        <input type="url" id="photoUrlInput" class="input" placeholder="https://…" aria-label="Ссылка на фотографию">
+        <button type="button" id="photoUrlBtn" class="btn-gold">Добавить</button>
+      </div>
+      <div class="photo-status" id="photoStatus"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="js/defaults.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/lottery.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
